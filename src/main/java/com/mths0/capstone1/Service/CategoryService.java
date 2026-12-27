@@ -38,4 +38,13 @@ public class CategoryService {
         }
         return false;
     }
+
+    public Category getCategoryById(String id) {
+        for (Category category : categories) {
+            if (category.getId().equals(id)) {
+                return category;
+            }
+        }
+        return null;
+    }
 }
