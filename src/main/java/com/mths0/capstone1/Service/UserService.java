@@ -42,5 +42,33 @@ public class UserService {
         return false;
     }
 
+    public User getUserById(String id) {
+        for (User user : users) {
+            if (user.getId().equals(id)) {
+                return user;
+            }
+        }
+        return null;
+
+    }
+
+    /*
+     *  1 => amount paid successfully
+     * -1 => user was not found
+     * -2 => balance is no enough
+     * */
+    public int payAmount(String id, double amount) {
+        User user = this.getUserById(id);
+
+        if (user == null) {
+            return -1;
+        }
+        if (user.getBalance() >= amount) {
+            user.setBalance(user.getBalance() - amount);
+            return 1;
+        }
+        return -2;
+    }
+
 
 }

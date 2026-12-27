@@ -3,6 +3,7 @@ package com.mths0.capstone1.Service;
 import com.mths0.capstone1.Model.Merchant;
 import com.mths0.capstone1.Model.MerchantStock;
 import com.mths0.capstone1.Model.Product;
+import com.mths0.capstone1.Model.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -14,6 +15,7 @@ public class MerchantStockService {
 
     private final MerchantService merchantService;
     private final ProductService productService;
+    private final UserService userService;
 
     private ArrayList<MerchantStock> merchantStocks = new ArrayList<>();
 
@@ -93,7 +95,7 @@ public class MerchantStockService {
         Merchant merchant = merchantService.getMerchantById(merchantId);
         Product product = productService.getProductById(productId);
 
-        if (amount <= 0){
+        if (amount <= 0) {
             return -4;
         }
         if (merchant == null) {
@@ -110,6 +112,52 @@ public class MerchantStockService {
             }
         }
         return -1;
+    }
+
+    /*
+     *  1 => Merchant Stocks was updated successfully
+     * -1 => MerchantStocks was not found
+     * -2 => Merchant id does not exist
+     * -3 => Product id does not exist
+     * -4 => Merchant Stock amount should be positive number
+     * -5 => There are no enough stock
+     * -6 => User does not have enough balance
+     * */
+    public int buyOneItem(String userId, String merchantId, String productId) {
+        Merchant merchant = merchantService.getMerchantById(merchantId);
+        Product product = productService.getProductById(productId);
+        User user = userService.getUserById(userId);
+
+
+        if (merchant == null) {
+            return -2;
+        }
+        if (product == null) {
+            return -3;
+        }
+        if (user == null) {
+            return -4;
+        }
+
+        for (MerchantStock merchantStock : merchantStocks) {
+            if (merchantStock.getMerchantId().equals(merchant.getId()) && merchantStock.getProductId().equals(product.getId())) {
+
+                if (merchantStock.getStock() > 1) {
+                    int paymentStatus = userService.payAmount(user.getId(), product.getPrice());
+
+                    if (paymentStatus == -2) {
+                        return -6;
+                    }
+
+                    merchantStock.setStock(merchantStock.getStock() - 1);
+                    return 1;
+                }
+                return -5;
+
+            }
+        }
+        return -1;
+
     }
 
 
