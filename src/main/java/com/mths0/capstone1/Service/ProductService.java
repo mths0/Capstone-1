@@ -62,5 +62,16 @@ public class ProductService {
         return false;
     }
 
+    public Product getProductById(String id) {
+        for (Product product : products) {
+            if (product.getId().equals(id)) {
+                return product;
+            }
+        }
+        return null;
+    }
+
+
+
 
 }
