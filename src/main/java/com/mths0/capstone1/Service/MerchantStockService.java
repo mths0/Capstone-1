@@ -82,5 +82,35 @@ public class MerchantStockService {
         return false;
     }
 
+    /*
+     *  1 => Merchant Stocks was updated successfully
+     * -1 => MerchantStocks was not found
+     * -2 => Merchant id does not exist
+     * -3 => Product id does not exist
+     * -4 => Merchant Stock amount should be positive number
+     * */
+    public int addStock(String merchantId, String productId, int amount) {
+        Merchant merchant = merchantService.getMerchantById(merchantId);
+        Product product = productService.getProductById(productId);
+
+        if (amount <= 0){
+            return -4;
+        }
+        if (merchant == null) {
+            return -2;
+        }
+        if (product == null) {
+            return -3;
+        }
+
+        for (MerchantStock merchantStock : merchantStocks) {
+            if (merchantStock.getMerchantId().equals(merchantId) && merchantStock.getProductId().equals(productId)) {
+                merchantStock.setStock(merchantStock.getStock() + amount);
+                return 1;
+            }
+        }
+        return -1;
+    }
+
 
 }

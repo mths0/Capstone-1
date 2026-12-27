@@ -4,6 +4,7 @@ import com.mths0.capstone1.Api.ApiResponse;
 import com.mths0.capstone1.Model.MerchantStock;
 import com.mths0.capstone1.Service.MerchantStockService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -71,6 +72,27 @@ public class MerchantStockController {
 
         }
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("Merchant Stock was not found"));
+    }
+
+    @PutMapping("/add-stock/{merchantId}/{productId}/{amount}")
+    public ResponseEntity<?> addStock(@PathVariable String merchantId, @PathVariable String productId, @PathVariable Integer amount) {
+        int responseStatus = merchantStockService.addStock(merchantId, productId, amount);
+
+        if (responseStatus == -1) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("Merchant Stock was not found"));
+        }
+        if (responseStatus == -2) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("Merchant id does not exist"));
+        }
+        if (responseStatus == -3) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("Product id does not exist"));
+        }
+        if (responseStatus == -4) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("Merchant Stock amount should be positive number"));
+        }
+
+        return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("Merchant Stock amount was updated successfully"));
+
     }
 
 }
