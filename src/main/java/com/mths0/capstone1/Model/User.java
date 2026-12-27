@@ -16,7 +16,7 @@ public class User {
     private String username;
 
     @NotBlank(message = "password is required")
-    @Pattern(regexp = "^")//? must have char and digit, length at least 6
+    @Pattern(regexp = "^(?=.*[A-Za-z])(?=.*\\d)[A-Za-z\\d]{6,}$")
     private String password;
 
     @NotBlank(message = "email is required")
@@ -24,10 +24,10 @@ public class User {
     private String email;
 
     @NotBlank(message = "role is required")
-    @Pattern(regexp = "^Customer|Admin$", message = "role should be eather Admin or Customer")
+    @Pattern(regexp = "^[Cc]ustomer|[Aa]dmin$", message = "role should be eather Admin or Customer")
     private String role;
 
-    @NotBlank(message = "balance is required")
+    @NotNull(message = "balance is required")
     @PositiveOrZero(message = "balance should be positive or zero")
     private Double balance;
 
