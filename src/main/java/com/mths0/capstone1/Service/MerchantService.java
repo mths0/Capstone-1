@@ -11,4 +11,32 @@ public class MerchantService {
     private ArrayList<Merchant> merchants = new ArrayList<>();
 
 
+    public ArrayList<Merchant> getMerchants() {
+        return merchants;
+    }
+
+    public void createMerchant(Merchant merchant) {
+        merchants.add(merchant);
+    }
+
+    public boolean updateMerchant(String id, Merchant updatedMerchant) {
+        for (Merchant merchant : merchants) {
+            if (merchant.getId().equals(id)) {
+                merchants.set(merchants.indexOf(merchant), updatedMerchant);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean deleteMerchant(String id) {
+        for (Merchant merchant : merchants) {
+            if (merchant.getId().equals(id)) {
+                merchants.remove(merchant);
+                return true;
+            }
+        }
+        return false;
+    }
+
 }
