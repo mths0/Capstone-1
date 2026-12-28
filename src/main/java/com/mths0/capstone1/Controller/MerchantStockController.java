@@ -73,9 +73,9 @@ public class MerchantStockController {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("Merchant Stock was not found"));
     }
 
-    @PutMapping("/add-stock/{merchantId}/{productId}/{amount}")
-    public ResponseEntity<?> addStock(@PathVariable String merchantId, @PathVariable String productId, @PathVariable Integer amount) {
-        int responseStatus = merchantStockService.addStock(merchantId, productId, amount);
+    @PutMapping("/add-stock/{merchantId}/{productId}/{quantity}")
+    public ResponseEntity<?> addStock(@PathVariable String merchantId, @PathVariable String productId, @PathVariable Integer quantity) {
+        int responseStatus = merchantStockService.addStock(merchantId, productId, quantity);
 
         if (responseStatus == -1) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("Merchant Stock was not found"));
@@ -87,7 +87,7 @@ public class MerchantStockController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("Product id does not exist"));
         }
         if (responseStatus == -4) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("Merchant Stock amount should be positive number"));
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("quantity should at least 1"));
         }
         return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("Merchant Stock amount was updated successfully"));
     }
@@ -106,7 +106,7 @@ public class MerchantStockController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("Product id does not exist"));
         }
         if (responseStatus == -4) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("Merchant Stock amount should be positive number"));
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("User was not found"));
         }
         if (responseStatus == -5) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("There are no enough stock"));
@@ -115,6 +115,94 @@ public class MerchantStockController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("User does not have enough balance"));
         }
         return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("Merchant Stock amount was updated successfully"));
+    }
+
+    @PutMapping("/buy-with-quantity/{userId}/{merchantId}/{productId}/{quantity}")
+    public ResponseEntity<?> buyItems(@PathVariable String userId, @PathVariable String merchantId, @PathVariable String productId, @PathVariable Integer quantity) {
+        int responseStatus = merchantStockService.buyItems(userId, merchantId, productId, quantity);
+
+        if (responseStatus == -1) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("Merchant Stock was not found"));
+        }
+        if (responseStatus == -2) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("Merchant id does not exist"));
+        }
+        if (responseStatus == -3) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("Product id does not exist"));
+        }
+        if (responseStatus == -4) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("User was not found"));
+        }
+        if (responseStatus == -5) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("There are no enough stock"));
+        }
+        if (responseStatus == -6) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("User does not have enough balance"));
+        }
+        if (responseStatus == -7) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("Quantity should be at least 1"));
+        }
+
+        return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("Merchant Stock amount was updated successfully"));
+    }
+
+    @PutMapping("/gift/{userId}/{friendId}/{merchantId}/{productId}")
+    public ResponseEntity<?> buyItemAsGift(@PathVariable String userId, @PathVariable String friendId, @PathVariable String merchantId, @PathVariable String productId) {
+        int responseStatus = merchantStockService.buyItemAsGift(userId, friendId, merchantId, productId);
+
+        if (responseStatus == -1) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("Merchant Stock was not found"));
+        }
+        if (responseStatus == -2) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("Merchant id does not exist"));
+        }
+        if (responseStatus == -3) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("Product id does not exist"));
+        }
+        if (responseStatus == -4) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("User was not found"));
+        }
+        if (responseStatus == -5) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("There are no enough stock"));
+        }
+        if (responseStatus == -6) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("User does not have enough balance"));
+        }
+        if (responseStatus == -7) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("Friend id does not exist"));
+        }
+        return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("Gift sent successfully"));
+    }
+
+    @PutMapping("/split/{userId}/{friendId}/{merchantId}/{productId}")
+    public ResponseEntity<?> splitPurchase(@PathVariable String userId, @PathVariable String friendId, @PathVariable String merchantId, @PathVariable String productId) {
+        int responseStatus = merchantStockService.split(userId, friendId, merchantId, productId);
+
+        if (responseStatus == -1) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("Merchant Stock was not found"));
+        }
+        if (responseStatus == -2) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("Merchant id does not exist"));
+        }
+        if (responseStatus == -3) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("Product id does not exist"));
+        }
+        if (responseStatus == -4) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("User was not found"));
+        }
+        if (responseStatus == -5) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("There are no enough stock"));
+        }
+        if (responseStatus == -6) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("User does not have enough balance"));
+        }
+        if (responseStatus == -7) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("Friend id does not exist"));
+        }
+        if (responseStatus == -8) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("Friend does not have enough balance"));
+        }
+        return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("Split purchase completed successfully"));
     }
 
 
