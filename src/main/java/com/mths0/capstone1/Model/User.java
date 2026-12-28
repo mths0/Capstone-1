@@ -4,6 +4,8 @@ import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
+import java.util.HashMap;
+
 @Data
 @AllArgsConstructor
 public class User {
@@ -16,7 +18,7 @@ public class User {
     private String username;
 
     @NotBlank(message = "password is required")
-    @Pattern(regexp = "^(?=.*[A-Za-z])(?=.*\\d)[A-Za-z\\d]{6,}$")
+    @Pattern(regexp = "^(?=.*[A-Za-z])(?=.*\\d)[A-Za-z\\d]{6,}$", message = "password should be at least 6 characters with letters and digits")
     private String password;
 
     @NotBlank(message = "email is required")
@@ -30,6 +32,11 @@ public class User {
     @NotNull(message = "balance is required")
     @PositiveOrZero(message = "balance should be positive or zero")
     private Double balance;
+
+
+    private Boolean isPremium;
+
+    private HashMap<String, String> history;
 
 
 }

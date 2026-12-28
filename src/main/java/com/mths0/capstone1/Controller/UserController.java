@@ -10,6 +10,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.Errors;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
+
 @RestController
 @RequestMapping("/api/v1/users")
 @RequiredArgsConstructor
@@ -25,7 +27,7 @@ public class UserController {
     @PostMapping
     public ResponseEntity<?> createUser(@Valid @RequestBody User user, Errors errors) {
         if (errors.hasErrors()) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errors.getFieldError().getDefaultMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse(errors.getFieldError().getDefaultMessage()));
         }
         userService.createUser(user);
         return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("User was created successfully"));
@@ -34,7 +36,7 @@ public class UserController {
     @PutMapping("/{id}")
     public ResponseEntity<?> updateUser(@PathVariable String id, @Valid @RequestBody User user, Errors errors) {
         if (errors.hasErrors()) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errors.getFieldError().getDefaultMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse(errors.getFieldError().getDefaultMessage()));
         }
         if (userService.updateUser(id, user)) {
             return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("User was updated successfully"));
@@ -48,6 +50,50 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("User was deleted successfully"));
         }
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("User was not found"));
+    }
+
+    @PutMapping("/deposit/{id}/{amount}")
+    public ResponseEntity<?> deposit(@PathVariable String id, @PathVariable Double amount) {
+
+        int responseStatus = userService.deposit(id, amount);
+
+        if (responseStatus == -1) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("User was not found"));
+        }
+        if (responseStatus == -2) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("Amount should be positive"));
+        }
+        return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("Amount was updated successfully"));
+    }
+
+    @PutMapping("/subscribe/{id}")
+    public ResponseEntity<?> subscribe(@PathVariable String id) {
+
+        int responseStatus = userService.subscribe(id);
+
+        if (responseStatus == -1) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("User was not found"));
+        }
+        if (responseStatus == -2) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("Balance is not enough"));
+        }
+        if (responseStatus == -3) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("User is already premium"));
+        }
+        return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("User is now a premium member and will be eligible to 15% discount"));
+    }
+
+    @GetMapping("/purchase-history/{id}")
+    public ResponseEntity<?> getPurchaseHistory(@PathVariable String id) {
+        HashMap<?, ?> history = userService.getPurchaseHistory(id);
+
+        if (history == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("User was not found"));
+        }
+        if (history.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("User has not done any purchases yet"));
+        }
+        return ResponseEntity.status(HttpStatus.OK).body(history);
     }
 
 

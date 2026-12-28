@@ -4,6 +4,8 @@ import com.mths0.capstone1.Model.User;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.UUID;
 
 @Service
 public class UserService {
@@ -15,6 +17,8 @@ public class UserService {
     }
 
     public void createUser(User user) {
+        user.setIsPremium(false);
+        user.setHistory(new HashMap<>());
         user.setRole(user.getRole().toLowerCase()); // to enforce lower case roles
         users.add(user);
     }
@@ -23,6 +27,9 @@ public class UserService {
 
         for (User user : users) {
             if (user.getId().equals(id)) {
+                // to not loss any data
+                updatedUser.setIsPremium(user.getIsPremium());
+                updatedUser.setHistory(user.getHistory());
                 users.set(users.indexOf(user), updatedUser);
                 return true;
             }
@@ -55,7 +62,7 @@ public class UserService {
     /*
      *  1 => amount paid successfully
      * -1 => user was not found
-     * -2 => balance is no enough
+     * -2 => balance is not enough
      * */
     public int payAmount(String id, double amount) {
         User user = this.getUserById(id);
@@ -68,6 +75,68 @@ public class UserService {
             return 1;
         }
         return -2;
+    }
+
+    public HashMap<?, ?> getPurchaseHistory(String id) {
+        User user = this.getUserById(id);
+
+        if (user == null) {
+            return null;
+        }
+        return user.getHistory();
+    }
+
+    public void addToHistory(String userId, String id, String item) {
+        User user = this.getUserById(userId);
+        if (user == null) {
+            return;
+        }
+        user.getHistory().put(id, item);
+    }
+
+
+    /*
+     *  1 => user was upgraded to premium successfully
+     * -1 => user was not found
+     * -2 => balance is not enough
+     * -3 => user is already premium
+     * */
+    public int subscribe(String id) {
+        User user = this.getUserById(id);
+        if (user == null) {
+            return -1;
+        }
+        if (user.getIsPremium()) {
+            return -3;
+        }
+
+        int paymentStatus = this.payAmount(id, 130);
+
+        if (paymentStatus == 1) {
+            user.setIsPremium(true);
+            user.getHistory().put(UUID.randomUUID().toString(), "Type=Subscription, Product name=Premium subscription, Amount=130");
+            return 1;
+        }
+        return paymentStatus;
+    }
+
+    /*
+     *  1 => amount was updated successfully
+     * -1 => user was not found
+     * -2 => amount should be positive
+     * */
+    public int deposit(String id, double amount) {
+        User user = this.getUserById(id);
+
+        if (user == null) {
+            return -1;
+        }
+        if (amount <= 0) {
+            return -2;
+        }
+        user.getHistory().put(UUID.randomUUID().toString(), "Type=Deposit, Amount=" + amount);
+        user.setBalance(user.getBalance() + amount);
+        return 1;
     }
 
 
