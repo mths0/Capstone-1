@@ -47,4 +47,15 @@ public class CategoryService {
         }
         return null;
     }
+
+    public Category getCategoryByTitle(String title) {
+        for (Category category : categories) {
+            if (category.getName().equalsIgnoreCase(title)) {
+                return category;
+            }
+        }
+        return null;
+    }
+
+
 }
