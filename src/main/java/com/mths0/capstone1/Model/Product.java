@@ -15,7 +15,7 @@ public class Product {
     private String id;
 
     @NotBlank(message = "name is required")
-    @Size(min = 3, message = "name length should be more than 3")
+    @Size(min = 4, message = "name length should be more than 3")
     private String name;
 
     @NotNull(message = "price is required")
@@ -24,4 +24,6 @@ public class Product {
 
     @NotBlank(message = "category id is required")
     private String categoryId;
+
+    private Integer numberOfSells;
 }

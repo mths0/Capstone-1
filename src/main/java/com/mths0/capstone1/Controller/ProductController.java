@@ -10,6 +10,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.Errors;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
+
 @RestController
 @RequestMapping("/api/v1/products")
 @RequiredArgsConstructor
@@ -58,5 +60,95 @@ public class ProductController {
         }
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("Product was not found"));
     }
+
+
+    @GetMapping("/get-products-by-category/{id}")
+    public ResponseEntity<?> getProductsByCategory(@PathVariable String id) {
+        ArrayList<Product> products = productService.getProductsByCategory(id);
+
+        if (products.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("Product was not found"));
+        }
+        return ResponseEntity.status(HttpStatus.OK).body(products);
+    }
+
+    @GetMapping("/get-lowest-price-product")
+    public ResponseEntity<?> getLowestPriceProduct() {
+        Product product = productService.getLowestPriceProduct();
+        if (product == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("There are no products yet"));
+        }
+        return ResponseEntity.status(HttpStatus.OK).body(product);
+    }
+
+    @GetMapping("/get-highest-price-product")
+    public ResponseEntity<?> getHighestPriceProduct() {
+        Product product = productService.getHighestPriceProduct();
+        if (product == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("There are no products yet"));
+        }
+        return ResponseEntity.status(HttpStatus.OK).body(product);
+    }
+
+    @GetMapping("/get-products-by-price-range/{price}")
+    public ResponseEntity<?> getProductsByPriceRange(@PathVariable Double price) {
+        ArrayList<Product> products = productService.getProductsByPriceRange(price);
+
+        if (products == null) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("Price should be a positive number"));
+        }
+        if (products.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("No product was found"));
+        }
+        return ResponseEntity.status(HttpStatus.OK).body(products);
+    }
+
+    @GetMapping("/get-products-by-category-title/{title}")
+    public ResponseEntity<?> getProductsByCategoryTitle(@PathVariable String title) {
+        ArrayList<Product> products = productService.getProductsByCategoryTitle(title);
+
+        if (products == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("Category does not exist"));
+        }
+        if (products.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("No product was found"));
+        }
+        return ResponseEntity.status(HttpStatus.OK).body(products);
+    }
+
+    @GetMapping("/get-products-by-category-title-and-by-price-range/{title}/{price}")
+    public ResponseEntity<?> getProductsByCategoryTitleAndPriceRange(@PathVariable String title, @PathVariable Double price) {
+        ArrayList<Product> products = productService.getProductsByCategoryTitleAndPriceRange(title, price);
+
+        if (products == null) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("Category was not found or Price should be a positive number"));
+        }
+        if (products.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("No product was found"));
+        }
+        return ResponseEntity.status(HttpStatus.OK).body(products);
+    }
+
+    @GetMapping("/get-best-seller-products")
+    public ResponseEntity<?> getTopSoldProducts() {
+        ArrayList<Product> result = productService.getTopProducts(Integer.MAX_VALUE); // to return all product sorted
+
+        if (result == null || result.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("No product was found"));
+        }
+        return ResponseEntity.status(HttpStatus.OK).body(result);
+    }
+
+    @GetMapping("/get-best-seller-products/{numberOfProducts}")
+    public ResponseEntity<?> getTopSoldProducts(@PathVariable Integer numberOfProducts) {
+        ArrayList<Product> result = productService.getTopProducts(numberOfProducts);
+
+        if (result == null || result.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("No product was found"));
+        }
+        return ResponseEntity.status(HttpStatus.OK).body(result);
+
+    }
+
 
 }
