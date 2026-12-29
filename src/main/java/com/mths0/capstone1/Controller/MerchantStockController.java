@@ -73,6 +73,8 @@ public class MerchantStockController {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("Merchant Stock was not found"));
     }
 
+    //! no need for merchantId
+    // it is impossible to get merchant stock without both merchantId and productId, because many merchants can sell the same product
     @PutMapping("/add-stock/{merchantId}/{productId}/{quantity}")
     public ResponseEntity<?> addStock(@PathVariable String merchantId, @PathVariable String productId, @PathVariable Integer quantity) {
         int responseStatus = merchantStockService.addStock(merchantId, productId, quantity);
@@ -92,6 +94,8 @@ public class MerchantStockController {
         return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("Merchant Stock amount was updated successfully"));
     }
 
+    //! no need for merchantId
+    // it is impossible to get merchant stock without both merchantId and productId, because many merchants can sell the same product
     @PutMapping("/buy/{userId}/{merchantId}/{productId}")
     public ResponseEntity<?> buyOneItem(@PathVariable String userId, @PathVariable String merchantId, @PathVariable String productId) {
         int responseStatus = merchantStockService.buyOneItem(userId, merchantId, productId);
@@ -117,6 +121,8 @@ public class MerchantStockController {
         return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("Merchant Stock amount was updated successfully"));
     }
 
+    //! no need for merchantId
+    // it is impossible to get merchant stock without both merchantId and productId, because many merchants can sell the same product
     @PutMapping("/buy-with-quantity/{userId}/{merchantId}/{productId}/{quantity}")
     public ResponseEntity<?> buyItems(@PathVariable String userId, @PathVariable String merchantId, @PathVariable String productId, @PathVariable Integer quantity) {
         int responseStatus = merchantStockService.buyItems(userId, merchantId, productId, quantity);
@@ -146,6 +152,8 @@ public class MerchantStockController {
         return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("Merchant Stock amount was updated successfully"));
     }
 
+    //! no need for merchantId
+    // it is impossible to get merchant stock without both merchantId and productId, because many merchants can sell the same product
     @PutMapping("/gift/{userId}/{friendId}/{merchantId}/{productId}")
     public ResponseEntity<?> buyItemAsGift(@PathVariable String userId, @PathVariable String friendId, @PathVariable String merchantId, @PathVariable String productId) {
         int responseStatus = merchantStockService.buyItemAsGift(userId, friendId, merchantId, productId);
@@ -174,6 +182,8 @@ public class MerchantStockController {
         return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("Gift sent successfully"));
     }
 
+    //! no need for merchantId
+    // it is impossible to get merchant stock without both merchantId and productId, because many merchants can sell the same product
     @PutMapping("/split/{userId}/{friendId}/{merchantId}/{productId}")
     public ResponseEntity<?> splitPurchase(@PathVariable String userId, @PathVariable String friendId, @PathVariable String merchantId, @PathVariable String productId) {
         int responseStatus = merchantStockService.split(userId, friendId, merchantId, productId);

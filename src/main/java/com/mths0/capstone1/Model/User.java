@@ -4,7 +4,7 @@ import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
-import java.util.HashMap;
+import java.util.ArrayList;
 
 @Data
 @AllArgsConstructor
@@ -36,7 +36,7 @@ public class User {
 
     private Boolean isPremium;
 
-    private HashMap<String, String> history;
+    private ArrayList<String> history;
 
 
 }

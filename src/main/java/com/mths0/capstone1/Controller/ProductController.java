@@ -62,9 +62,9 @@ public class ProductController {
     }
 
 
-    @GetMapping("/get-products-by-category/{id}")
-    public ResponseEntity<?> getProductsByCategory(@PathVariable String id) {
-        ArrayList<Product> products = productService.getProductsByCategory(id);
+    @GetMapping("/get-products-by-category/{productId}")
+    public ResponseEntity<?> getProductsByCategory(@PathVariable String productId) {
+        ArrayList<Product> products = productService.getProductsByCategory(productId);
 
         if (products.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("Product was not found"));
@@ -103,9 +103,9 @@ public class ProductController {
         return ResponseEntity.status(HttpStatus.OK).body(products);
     }
 
-    @GetMapping("/get-products-by-category-title/{title}")
-    public ResponseEntity<?> getProductsByCategoryTitle(@PathVariable String title) {
-        ArrayList<Product> products = productService.getProductsByCategoryTitle(title);
+    @GetMapping("/get-products-by-category-title/{categoryTitle}")
+    public ResponseEntity<?> getProductsByCategoryTitle(@PathVariable String categoryTitle) {
+        ArrayList<Product> products = productService.getProductsByCategoryTitle(categoryTitle);
 
         if (products == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("Category does not exist"));
@@ -116,9 +116,9 @@ public class ProductController {
         return ResponseEntity.status(HttpStatus.OK).body(products);
     }
 
-    @GetMapping("/get-products-by-category-title-and-by-price-range/{title}/{price}")
-    public ResponseEntity<?> getProductsByCategoryTitleAndPriceRange(@PathVariable String title, @PathVariable Double price) {
-        ArrayList<Product> products = productService.getProductsByCategoryTitleAndPriceRange(title, price);
+    @GetMapping("/get-products-by-category-title-and-by-price-range/{categoryTitle}/{price}")
+    public ResponseEntity<?> getProductsByCategoryTitleAndPriceRange(@PathVariable String categoryTitle, @PathVariable Double price) {
+        ArrayList<Product> products = productService.getProductsByCategoryTitleAndPriceRange(categoryTitle, price);
 
         if (products == null) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("Category was not found or Price should be a positive number"));

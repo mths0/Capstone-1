@@ -8,7 +8,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
-import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -56,7 +55,7 @@ public class MerchantStockService {
      * -3 => Product id does not exist
      *
      * */
-    public int updateMerchantStock(String id, MerchantStock updatedMerchantStock) {
+    public int updateMerchantStock(String merchantStockId, MerchantStock updatedMerchantStock) {
         Merchant merchant = merchantService.getMerchantById(updatedMerchantStock.getMerchantId());
         Product product = productService.getProductById(updatedMerchantStock.getProductId());
 
@@ -67,7 +66,7 @@ public class MerchantStockService {
             return -3;
         }
         for (MerchantStock merchantStock : merchantStocks) {
-            if (merchantStock.getId().equals(id)) {
+            if (merchantStock.getId().equals(merchantStockId)) {
                 merchantStocks.set(merchantStocks.indexOf(merchantStock), updatedMerchantStock);
                 return 1;
             }
@@ -75,9 +74,9 @@ public class MerchantStockService {
         return -1;
     }
 
-    public boolean deleteMerchantStock(String id) {
+    public boolean deleteMerchantStock(String merchantStockId) {
         for (MerchantStock merchantStock : merchantStocks) {
-            if (merchantStock.getId().equals(id)) {
+            if (merchantStock.getId().equals(merchantStockId)) {
                 merchantStocks.remove(merchantStock);
                 return true;
             }
@@ -156,7 +155,8 @@ public class MerchantStockService {
 
                     merchantStock.setStock(merchantStock.getStock() - 1);
                     productService.increaseNumberOfSales(product, 1);
-                    userService.addToHistory(user.getId(), UUID.randomUUID().toString(), "Type=Purchase, Product name=" + product.getName() + ", Merchant id=" + merchant.getId() + ", Merchant Stock id=" + merchantStock.getId() + ", Quantity=" + 1 + ", Price=" + (product.getPrice() * discount));
+                    //! round prices
+                    userService.addToHistory(user.getId(), "Type=Purchase, Product name=" + product.getName() + ", Merchant id=" + merchant.getId() + ", Merchant Stock id=" + merchantStock.getId() + ", Quantity=" + 1 + ", Price=" + (Math.round((product.getPrice() * discount) * 100.0) / 100.0));
                     return 1;
                 }
                 return -5;
@@ -211,7 +211,7 @@ public class MerchantStockService {
 
                     merchantStock.setStock(merchantStock.getStock() - quantity);
                     productService.increaseNumberOfSales(product, quantity);
-                    userService.addToHistory(user.getId(), UUID.randomUUID().toString(), "Type=Purchase, Product name=" + product.getName() + ", Merchant id=" + merchant.getId() + ", Merchant Stock id=" + merchantStock.getId() + ", Quantity=" + quantity + ", Price=" + (quantity * product.getPrice() * discount));
+                    userService.addToHistory(user.getId(), "Type=Purchase, Product name=" + product.getName() + ", Merchant id=" + merchant.getId() + ", Merchant Stock id=" + merchantStock.getId() + ", Quantity=" + quantity + ", Price=" + (Math.round((quantity * product.getPrice() * discount) * 100.0) / 100.0));
                     return 1;
                 }
                 return -5;
@@ -279,8 +279,8 @@ public class MerchantStockService {
 
                     merchantStock.setStock(merchantStock.getStock() - 1);
                     productService.increaseNumberOfSales(product, 1);
-                    userService.addToHistory(buyer.getId(), UUID.randomUUID().toString(), "Type=Purchase, Product name=" + product.getName() + ", Friend=" + reciver.getId() + ", Quantity=1, Price=" + (product.getPrice() * discount));
-                    userService.addToHistory(reciver.getId(), UUID.randomUUID().toString(), "Type=Gift, Product name=" + product.getName() + ", Friend=" + buyer.getId() + ", Quantity=1, Price=" + (product.getPrice() * discount));
+                    userService.addToHistory(buyer.getId(), "Type=Purchase, Product name=" + product.getName() + ", Friend=" + reciver.getId() + ", Quantity=1, Price=" + (Math.round((product.getPrice() * discount) * 100.0) / 100.0));
+                    userService.addToHistory(reciver.getId(), "Type=Gift, Product name=" + product.getName() + ", Friend=" + buyer.getId() + ", Quantity=1, Price=" + (Math.round((product.getPrice() * discount) * 100.0) / 100.0));
                     return 1;
                 }
                 return -5;
@@ -346,8 +346,8 @@ public class MerchantStockService {
 
                     merchantStock.setStock(merchantStock.getStock() - 1);
                     productService.increaseNumberOfSales(product, 1);
-                    userService.addToHistory(user.getId(), UUID.randomUUID().toString(), "Type=Split, Product name=" + product.getName() + ", Friend=" + friend.getId() + ", Quantity=1, Price=" + (product.getPrice() * discount));
-                    userService.addToHistory(friend.getId(), UUID.randomUUID().toString(), "Type=Split, Product name=" + product.getName() + ", Friend=" + user.getId() + ", Quantity=1, Price=" + (product.getPrice() * discount));
+                    userService.addToHistory(user.getId(), "Type=Split, Product name=" + product.getName() + ", Friend=" + friend.getId() + ", Quantity=1, Price=" + (Math.round((product.getPrice() * discount) * 100.0) / 100.0));
+                    userService.addToHistory(friend.getId(), "Type=Split, Product name=" + product.getName() + ", Friend=" + user.getId() + ", Quantity=1, Price=" + (Math.round((product.getPrice() * discount) * 100.0) / 100.0));
                     return 1;
                 }
                 return -5;

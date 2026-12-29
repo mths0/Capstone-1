@@ -10,7 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.Errors;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashMap;
+import java.util.ArrayList;
 
 @RestController
 @RequestMapping("/api/v1/users")
@@ -43,19 +43,19 @@ public class UserController {
         }
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("User was not found"));
     }
-
-    @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteUser(@PathVariable String id) {
-        if (userService.deleteUser(id)) {
+    //! change any id to domainId
+    @DeleteMapping("/{userId}")
+    public ResponseEntity<?> deleteUser(@PathVariable String userId) {
+        if (userService.deleteUser(userId)) {
             return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("User was deleted successfully"));
         }
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("User was not found"));
     }
 
-    @PutMapping("/deposit/{id}/{amount}")
-    public ResponseEntity<?> deposit(@PathVariable String id, @PathVariable Double amount) {
+    @PutMapping("/deposit/{userId}/{amount}")
+    public ResponseEntity<?> deposit(@PathVariable String userId, @PathVariable Double amount) {
 
-        int responseStatus = userService.deposit(id, amount);
+        int responseStatus = userService.deposit(userId, amount);
 
         if (responseStatus == -1) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("User was not found"));
@@ -66,10 +66,10 @@ public class UserController {
         return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("Amount was updated successfully"));
     }
 
-    @PutMapping("/subscribe/{id}")
-    public ResponseEntity<?> subscribe(@PathVariable String id) {
+    @PutMapping("/subscribe/{userId}")
+    public ResponseEntity<?> subscribe(@PathVariable String userId) {
 
-        int responseStatus = userService.subscribe(id);
+        int responseStatus = userService.subscribe(userId);
 
         if (responseStatus == -1) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("User was not found"));
@@ -83,9 +83,9 @@ public class UserController {
         return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("User is now a premium member and will be eligible to 15% discount"));
     }
 
-    @GetMapping("/purchase-history/{id}")
-    public ResponseEntity<?> getPurchaseHistory(@PathVariable String id) {
-        HashMap<?, ?> history = userService.getPurchaseHistory(id);
+    @GetMapping("/purchase-history/{userId}")
+    public ResponseEntity<?> getPurchaseHistory(@PathVariable String userId) {
+        ArrayList<String> history = userService.getPurchaseHistory(userId);
 
         if (history == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("User was not found"));

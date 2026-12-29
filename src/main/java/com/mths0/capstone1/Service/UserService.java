@@ -18,15 +18,15 @@ public class UserService {
 
     public void createUser(User user) {
         user.setIsPremium(false);
-        user.setHistory(new HashMap<>());
+        user.setHistory(new ArrayList<>());
         user.setRole(user.getRole().toLowerCase()); // to enforce lower case roles
         users.add(user);
     }
 
-    public boolean updateUser(String id, User updatedUser) {
+    public boolean updateUser(String userId, User updatedUser) {
 
         for (User user : users) {
-            if (user.getId().equals(id)) {
+            if (user.getId().equals(userId)) {
                 // to not loss any data
                 updatedUser.setIsPremium(user.getIsPremium());
                 updatedUser.setHistory(user.getHistory());
@@ -38,10 +38,10 @@ public class UserService {
     }
 
 
-    public boolean deleteUser(String id) {
+    public boolean deleteUser(String userId) {
 
         for (User user : users) {
-            if (user.getId().equals(id)) {
+            if (user.getId().equals(userId)) {
                 users.remove(user);
                 return true;
             }
@@ -49,9 +49,9 @@ public class UserService {
         return false;
     }
 
-    public User getUserById(String id) {
+    public User getUserById(String userId) {
         for (User user : users) {
-            if (user.getId().equals(id)) {
+            if (user.getId().equals(userId)) {
                 return user;
             }
         }
@@ -64,21 +64,22 @@ public class UserService {
      * -1 => user was not found
      * -2 => balance is not enough
      * */
-    public int payAmount(String id, double amount) {
-        User user = this.getUserById(id);
+    public int payAmount(String userId, double amount) {
+        User user = this.getUserById(userId);
 
         if (user == null) {
             return -1;
         }
         if (user.getBalance() >= amount) {
-            user.setBalance(user.getBalance() - amount);
+            //! round balance
+            user.setBalance(Math.round((user.getBalance() - amount) * 100.0) / 100.0);
             return 1;
         }
         return -2;
     }
 
-    public HashMap<?, ?> getPurchaseHistory(String id) {
-        User user = this.getUserById(id);
+    public ArrayList<String> getPurchaseHistory(String userId) {
+        User user = this.getUserById(userId);
 
         if (user == null) {
             return null;
@@ -86,12 +87,12 @@ public class UserService {
         return user.getHistory();
     }
 
-    public void addToHistory(String userId, String id, String item) {
+    public void addToHistory(String userId, String item) {
         User user = this.getUserById(userId);
         if (user == null) {
             return;
         }
-        user.getHistory().put(id, item);
+        user.getHistory().add(item);
     }
 
 
@@ -101,8 +102,8 @@ public class UserService {
      * -2 => balance is not enough
      * -3 => user is already premium
      * */
-    public int subscribe(String id) {
-        User user = this.getUserById(id);
+    public int subscribe(String userId) {
+        User user = this.getUserById(userId);
         if (user == null) {
             return -1;
         }
@@ -110,11 +111,11 @@ public class UserService {
             return -3;
         }
 
-        int paymentStatus = this.payAmount(id, 130);
+        int paymentStatus = this.payAmount(userId, 130);
 
         if (paymentStatus == 1) {
             user.setIsPremium(true);
-            user.getHistory().put(UUID.randomUUID().toString(), "Type=Subscription, Product name=Premium subscription, Amount=130");
+            user.getHistory().add("Type=Subscription, Product name=Premium subscription, Amount=130");
             return 1;
         }
         return paymentStatus;
@@ -125,8 +126,8 @@ public class UserService {
      * -1 => user was not found
      * -2 => amount should be positive
      * */
-    public int deposit(String id, double amount) {
-        User user = this.getUserById(id);
+    public int deposit(String userId, double amount) {
+        User user = this.getUserById(userId);
 
         if (user == null) {
             return -1;
@@ -134,7 +135,7 @@ public class UserService {
         if (amount <= 0) {
             return -2;
         }
-        user.getHistory().put(UUID.randomUUID().toString(), "Type=Deposit, Amount=" + amount);
+        user.getHistory().add("Type=Deposit, Amount=" + amount);
         user.setBalance(user.getBalance() + amount);
         return 1;
     }
